@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Choose Game Mode - SoulSync Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-5xl font-bold text-center mb-12">
+        Choose Your Game Mode
+    </h1>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- FLAMES Mode -->
+        <a href="{{ url_for('game.flames') }}"
+           class="bg-gradient-to-br from-pink-600 to-red-600 rounded-2xl p-8 hover:scale-105 transition transform border-2 border-white border-opacity-20 hover:border-opacity-50">
+            <div class="text-6xl mb-4 text-center">🔥</div>
+            <h3 class="text-2xl font-bold mb-3 text-center">FLAMES</h3>
+            <p class="text-white text-opacity-90 text-center mb-4">
+                Classic name compatibility with modern twist
+            </p>
+            <div class="text-sm text-center text-white text-opacity-70">
+                ⏱️ 2-3 minutes
+            </div>
+        </a>
+
+        <!-- Mystery Mode -->
+        <a href="{{ url_for('game.mystery') }}"
+           class="bg-gradient-to-br from-purple-600 to-indigo-600 rounded-2xl p-8 hover:scale-105 transition transform border-2 border-white border-opacity-20 hover:border-opacity-50">
+            <div class="text-6xl mb-4 text-center">🎭</div>
+            <h3 class="text-2xl font-bold mb-3 text-center">Mystery</h3>
+            <p class="text-white text-opacity-90 text-center mb-4">
+                Anonymous matching with identity reveals
+            </p>
+            <div class="text-sm text-center text-white text-opacity-70">
+                ⏱️ 5-10 minutes
+            </div>
+        </a>
+
+        <!-- Quick Match -->
+        <a href="{{ url_for('game.quick_match') }}"
+           class="bg-gradient-to-br from-yellow-600 to-orange-600 rounded-2xl p-8 hover:scale-105 transition transform border-2 border-white border-opacity-20 hover:border-opacity-50">
+            <div class="text-6xl mb-4 text-center">⚡</div>
+            <h3 class="text-2xl font-bold mb-3 text-center">Quick Match</h3>
+            <p class="text-white text-opacity-90 text-center mb-4">
+                Fast-paced this-or-that rounds
+            </p>
+            <div class="text-sm text-center text-white text-opacity-70">
+                ⏱️ 1 minute
+            </div>
+        </a>
+
+        <!-- Friendship -->
+        <a href="{{ url_for('game.flames') }}?type=friendship"
+           class="bg-gradient-to-br from-blue-600 to-cyan-600 rounded-2xl p-8 hover:scale-105 transition transform border-2 border-white border-opacity-20 hover:border-opacity-50">
+            <div class="text-6xl mb-4 text-center">🤝</div>
+            <h3 class="text-2xl font-bold mb-3 text-center">Friendship</h3>
+            <p class="text-white text-opacity-90 text-center mb-4">
+                Find your perfect friend match
+            </p>
+            <div class="text-sm text-center text-white text-opacity-70">
+                ⏱️ 3-5 minutes
+            </div>
+        </a>
+    </div>
+
+    <!-- User Stats Card -->
+    <div class="mt-12 bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20">
+        <h3 class="text-2xl font-bold mb-6">Your Stats</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-pink-400">{{ user.level }}</div>
+                <div class="text-gray-300">Level</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-purple-400">{{ user.total_xp }}</div>
+                <div class="text-gray-300">Total XP</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-blue-400">{{ user.total_matches }}</div>
+                <div class="text-gray-300">Matches</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl font-bold text-yellow-400">{{ user.current_streak }}</div>
+                <div class="text-gray-300">Streak</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

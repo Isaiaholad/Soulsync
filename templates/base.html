@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SoulSync Arena{% endblock %}</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Anime.js for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 min-h-screen text-white">
+
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-30 backdrop-blur-md border-b border-white border-opacity-10">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">🌌</span>
+                    <a href="{{ url_for('main.index') }}" class="text-2xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
+                        SoulSync Arena
+                    </a>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    {% if current_user %}
+                        <a href="{{ url_for('profile.view_profile') }}" class="hover:text-pink-400 transition">
+                            <span class="mr-2">{{ current_user.display_name or current_user.username }}</span>
+                            <span class="bg-purple-600 px-3 py-1 rounded-full text-sm">Lvl {{ current_user.level }}</span>
+                        </a>
+                        <a href="{{ url_for('leaderboard.index') }}" class="hover:text-pink-400 transition">
+                            🏆 Leaderboard
+                        </a>
+                        <a href="{{ url_for('main.logout') }}" class="hover:text-pink-400 transition">
+                            Logout
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('main.start') }}" class="bg-gradient-to-r from-pink-500 to-purple-600 px-6 py-2 rounded-full hover:scale-105 transition transform">
+                            Get Started
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black bg-opacity-30 backdrop-blur-md border-t border-white border-opacity-10 mt-16">
+        <div class="container mx-auto px-4 py-8 text-center">
+            <p class="text-gray-400">
+                Built with ❤️ and 🔥 by the SoulSync team
+            </p>
+            <div class="mt-4 space-x-4">
+                <a href="{{ url_for('main.how_to_play') }}" class="text-gray-400 hover:text-pink-400">How to Play</a>
+                <a href="{{ url_for('main.about') }}" class="text-gray-400 hover:text-pink-400">About</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

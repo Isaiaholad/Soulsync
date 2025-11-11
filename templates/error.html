@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ error_code }} - SoulSync Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto text-center py-16">
+    <div class="text-9xl mb-8">
+        {% if error_code == 404 %}
+            🔍
+        {% else %}
+            ⚠️
+        {% endif %}
+    </div>
+
+    <h1 class="text-6xl font-bold mb-4">{{ error_code }}</h1>
+
+    <p class="text-2xl text-gray-300 mb-8">
+        {{ message }}
+    </p>
+
+    <div class="space-x-4">
+        <a href="{{ url_for('main.index') }}"
+           class="inline-block bg-gradient-to-r from-pink-500 to-purple-600 px-8 py-3 rounded-full font-bold hover:scale-105 transition transform">
+            🏠 Go Home
+        </a>
+        <button onclick="history.back()"
+                class="inline-block bg-white bg-opacity-20 px-8 py-3 rounded-full font-bold hover:scale-105 transition transform">
+            ← Go Back
+        </button>
+    </div>
+</div>
+{% endblock %}

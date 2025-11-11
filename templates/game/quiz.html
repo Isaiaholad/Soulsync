@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz - SoulSync Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-3xl font-bold">Compatibility Quiz</h2>
+            <div class="text-xl font-bold" id="questionCounter">
+                Question <span id="currentQ">1</span> of {{ questions|length }}
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="quizProgress" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <div id="quizContainer">
+        {% for question in questions %}
+        <div class="question-card {% if loop.index != 1 %}hidden{% endif %}" data-question-index="{{ loop.index - 1 }}">
+            <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20">
+                <h3 class="text-2xl font-bold mb-6 text-center">
+                    {{ question.question }}
+                </h3>
+
+                <div class="space-y-4">
+                    {% for option in question.options %}
+                    <button
+                        class="option-btn w-full bg-white bg-opacity-20 hover:bg-opacity-30 px-6 py-4 rounded-lg text-lg font-semibold transition transform hover:scale-105 border-2 border-transparent hover:border-pink-400"
+                        data-answer="{{ option }}">
+                        {{ option }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Results Loading -->
+    <div id="loadingDiv" class="hidden text-center">
+        <div class="spinner mx-auto mb-4"></div>
+        <p class="text-xl">Calculating compatibility...</p>
+    </div>
+</div>
+
+<script>
+let currentQuestion = 0;
+const totalQuestions = {{ questions|length }};
+const answers = [];
+
+// Update progress
+function updateProgress() {
+    const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+    document.getElementById('quizProgress').style.width = progress + '%';
+    document.getElementById('currentQ').textContent = currentQuestion + 1;
+}
+
+// Show next question
+function showNextQuestion() {
+    const cards = document.querySelectorAll('.question-card');
+
+    if (currentQuestion < totalQuestions - 1) {
+        cards[currentQuestion].classList.add('hidden');
+        currentQuestion++;
+        cards[currentQuestion].classList.remove('hidden');
+        updateProgress();
+
+        // Animate new question
+        anime({
+            targets: cards[currentQuestion],
+            opacity: [0, 1],
+            translateX: [50, 0],
+            duration: 500,
+            easing: 'easeOutQuad'
+        });
+    } else {
+        // Quiz complete
+        submitQuiz();
+    }
+}
+
+// Submit quiz
+async function submitQuiz() {
+    document.getElementById('quizContainer').classList.add('hidden');
+    document.getElementById('loadingDiv').classList.remove('hidden');
+
+    try {
+        const response = await fetch('{{ url_for("game.quiz", match_id=match.id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                player: 1,  // In real app, this would be determined
+                answers: answers
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Show achievement if any
+            if (data.achievements && data.achievements.length > 0) {
+                data.achievements.forEach(achievement => {
+                    window.SoulSync.showAchievement(achievement);
+                });
+            }
+
+            // Show level up if applicable
+            if (data.leveled_up) {
+                window.SoulSync.showLevelUp(data.new_level);
+            }
+
+            // Trigger confetti for high scores
+            if (data.compatibility && data.compatibility.overall_score >= 80) {
+                window.SoulSync.triggerConfetti();
+            }
+
+            // Redirect to results
+            setTimeout(() => {
+                window.location.href = data.redirect;
+            }, 2000);
+        }
+    } catch (error) {
+        console.error('Error submitting quiz:', error);
+        alert('Failed to submit quiz');
+    }
+}
+
+// Add click handlers to options
+document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const answer = this.dataset.answer;
+        answers.push(answer);
+
+        // Animate selection
+        anime({
+            targets: this,
+            scale: [1, 1.1, 1],
+            backgroundColor: ['rgba(255,255,255,0.2)', 'rgba(236,72,153,0.5)', 'rgba(255,255,255,0.2)'],
+            duration: 300,
+            easing: 'easeInOutQuad',
+            complete: showNextQuestion
+        });
+    });
+});
+
+// Initialize
+updateProgress();
+</script>
+{% endblock %}

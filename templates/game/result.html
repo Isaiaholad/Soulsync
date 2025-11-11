@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Match Results - SoulSync Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-5xl font-bold mb-4">
+            {% if match.is_mystery and not match.identity_revealed %}
+                🎭 Mystery Match Results
+            {% else %}
+                💫 Soul Compatibility Report
+            {% endif %}
+        </h1>
+    </div>
+
+    <!-- FLAMES Result -->
+    {% if match.flames_result %}
+    <div class="bg-gradient-to-br from-pink-600 to-red-600 rounded-2xl p-8 mb-8 text-center">
+        <div class="text-7xl mb-4">{{ match.flames_emoji }}</div>
+        <h2 class="text-4xl font-bold mb-2">
+            {{ match.player1_name }} & {{ match.player2_name }}
+        </h2>
+        <div class="text-3xl font-bold">
+            = {{ match.flames_result }} {{ match.flames_emoji }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Compatibility Score -->
+    <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 mb-8 border border-white border-opacity-20">
+        <h3 class="text-2xl font-bold mb-6 text-center">Compatibility Analysis</h3>
+
+        <!-- Overall Score -->
+        <div class="text-center mb-8">
+            <div class="text-6xl font-bold mb-2
+                {% if match.overall_score >= 80 %}text-green-400
+                {% elif match.overall_score >= 60 %}text-yellow-400
+                {% else %}text-gray-400{% endif %}">
+                {{ match.overall_score|int }}%
+            </div>
+            <div class="text-xl text-gray-300">Overall Compatibility</div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+            <div class="text-center">
+                <div class="text-3xl mb-2">🎭</div>
+                <div class="text-2xl font-bold">{{ match.personality_score|int }}%</div>
+                <div class="text-sm text-gray-300">Personality</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl mb-2">⚡</div>
+                <div class="text-2xl font-bold">{{ match.energy_score|int }}%</div>
+                <div class="text-sm text-gray-300">Energy</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl mb-2">💬</div>
+                <div class="text-2xl font-bold">{{ match.communication_score|int }}%</div>
+                <div class="text-sm text-gray-300">Communication</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl mb-2">❤️</div>
+                <div class="text-2xl font-bold">{{ match.values_score|int }}%</div>
+                <div class="text-sm text-gray-300">Values</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl mb-2">✨</div>
+                <div class="text-2xl font-bold">{{ match.vibe_score|int }}%</div>
+                <div class="text-sm text-gray-300">Vibe</div>
+            </div>
+        </div>
+
+        <!-- Verdict -->
+        <div class="bg-white bg-opacity-20 rounded-xl p-6 text-center">
+            <div class="text-2xl font-bold mb-2">🎭 Soul Verdict</div>
+            <p class="text-xl italic">"{{ verdict }}"</p>
+        </div>
+    </div>
+
+    <!-- Mystery Reveal Section -->
+    {% if match.is_mystery and can_reveal and not match.identity_revealed %}
+    <div class="bg-gradient-to-br from-purple-600 to-indigo-600 rounded-2xl p-8 mb-8 text-center">
+        <h3 class="text-3xl font-bold mb-4">🎉 Identity Reveal Unlocked!</h3>
+        <p class="text-xl mb-6">{{ reveal_msg }}</p>
+
+        <div class="mb-6 text-left max-w-md mx-auto">
+            {% for req in requirements %}
+            <div class="mb-2">{{ req }}</div>
+            {% endfor %}
+        </div>
+
+        <button
+            onclick="revealIdentity()"
+            class="bg-white text-purple-600 px-8 py-4 rounded-full text-xl font-bold hover:scale-110 transition transform">
+            👁️ Reveal Identities
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- Relationship Advice -->
+    {% if advice %}
+    <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 mb-8 border border-white border-opacity-20">
+        <h3 class="text-2xl font-bold mb-4">💡 Relationship Insights</h3>
+        <ul class="space-y-3">
+            {% for tip in advice %}
+            <li class="flex items-start">
+                <span class="text-pink-400 mr-3">•</span>
+                <span>{{ tip }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a href="{{ url_for('main.mode_selection') }}"
+           class="bg-gradient-to-r from-pink-500 to-purple-600 text-center px-6 py-4 rounded-lg font-bold hover:scale-105 transition transform">
+            🔄 Play Again
+        </a>
+        <a href="{{ url_for('profile.view_profile') }}"
+           class="bg-white bg-opacity-20 text-center px-6 py-4 rounded-lg font-bold hover:scale-105 transition transform">
+            👤 View Profile
+        </a>
+        <a href="{{ url_for('leaderboard.index') }}"
+           class="bg-white bg-opacity-20 text-center px-6 py-4 rounded-lg font-bold hover:scale-105 transition transform">
+            🏆 Leaderboard
+        </a>
+    </div>
+</div>
+
+<script>
+// Animate on load
+document.addEventListener('DOMContentLoaded', () => {
+    // Trigger confetti for high scores
+    {% if match.overall_score >= 80 %}
+    window.SoulSync.triggerConfetti();
+    {% endif %}
+});
+
+async function revealIdentity() {
+    try {
+        const response = await fetch('{{ url_for("game.reveal_identity", match_id=match.id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            window.SoulSync.triggerConfetti();
+            alert(`Revealed! ${data.player1_name} & ${data.player2_name}\n+${data.bonus_xp} XP!`);
+            location.reload();
+        } else {
+            alert(data.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to reveal identities');
+    }
+}
+</script>
+{% endblock %}

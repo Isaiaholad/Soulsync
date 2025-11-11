@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}FLAMES - SoulSync Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-5xl font-bold mb-4">🔥 FLAMES 2.0</h1>
+        <p class="text-xl text-gray-300">Enter two names to discover your connection</p>
+    </div>
+
+    <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20">
+        <form id="flamesForm" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium mb-2">First Name</label>
+                <input
+                    type="text"
+                    id="name1"
+                    required
+                    class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 focus:outline-none focus:ring-2 focus:ring-pink-500 text-white placeholder-gray-400"
+                    placeholder="Enter first name..."
+                >
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Second Name</label>
+                <input
+                    type="text"
+                    id="name2"
+                    required
+                    class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 focus:outline-none focus:ring-2 focus:ring-pink-500 text-white placeholder-gray-400"
+                    placeholder="Enter second name..."
+                >
+            </div>
+
+            <button
+                type="submit"
+                id="submitBtn"
+                class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white px-6 py-4 rounded-lg font-bold text-lg hover:scale-105 transition transform">
+                ✨ Calculate FLAMES
+            </button>
+        </form>
+
+        <!-- Result Display -->
+        <div id="resultDiv" class="mt-8 hidden">
+            <div class="text-center p-8 bg-gradient-to-br from-pink-600 to-purple-600 rounded-xl">
+                <div id="flamesEmoji" class="text-7xl mb-4"></div>
+                <h2 id="flamesResult" class="text-4xl font-bold mb-4"></h2>
+                <p id="flamesMessage" class="text-xl mb-4"></p>
+                <p id="creativemessage" class="text-lg text-white text-opacity-90 italic"></p>
+
+                <div class="mt-6 grid grid-cols-2 gap-4 text-left">
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <div class="text-sm text-white text-opacity-70">Compatibility Score</div>
+                        <div id="compatScore" class="text-3xl font-bold"></div>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <div class="text-sm text-white text-opacity-70">Vibe</div>
+                        <div id="vibe" class="text-lg font-semibold"></div>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <div class="text-sm text-white text-opacity-70">Energy</div>
+                        <div id="energy" class="text-lg font-semibold"></div>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <div class="text-sm text-white text-opacity-70">Chaos Level</div>
+                        <div id="chaos" class="text-lg font-semibold"></div>
+                    </div>
+                </div>
+
+                <button id="continueBtn" class="mt-6 w-full bg-white text-purple-600 px-6 py-3 rounded-lg font-bold hover:scale-105 transition transform">
+                    Continue to Quiz →
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('flamesForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name1 = document.getElementById('name1').value.trim();
+    const name2 = document.getElementById('name2').value.trim();
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (!name1 || !name2) {
+        alert('Please enter both names');
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Calculating...';
+
+    try {
+        const response = await fetch('{{ url_for("game.flames") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name1, name2 })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            const result = data.result;
+
+            // Display results
+            document.getElementById('flamesEmoji').textContent = result.emoji;
+            document.getElementById('flamesResult').textContent = `${result.name1} & ${result.name2} = ${result.result}`;
+            document.getElementById('flamesMessage').textContent = result.message;
+            document.getElementById('creativeMessage').textContent = result.creative_message;
+            document.getElementById('compatScore').textContent = result.compatibility_score + '%';
+            document.getElementById('vibe').textContent = result.vibe;
+            document.getElementById('energy').textContent = result.energy;
+            document.getElementById('chaos').textContent = result.chaos_level;
+
+            // Show result div
+            document.getElementById('resultDiv').classList.remove('hidden');
+
+            // Animate result
+            anime({
+                targets: '#resultDiv',
+                translateY: [-50, 0],
+                opacity: [0, 1],
+                duration: 1000,
+                easing: 'easeOutExpo'
+            });
+
+            // Set continue button
+            document.getElementById('continueBtn').addEventListener('click', () => {
+                window.location.href = data.next_step;
+            });
+        } else {
+            alert(data.error || 'An error occurred');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to calculate FLAMES');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '✨ Calculate FLAMES';
+    }
+});
+</script>
+{% endblock %}

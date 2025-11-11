@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}SoulSync Arena - Find Your Match{% endblock %}
+
+{% block content %}
+<div class="text-center py-16">
+    <!-- Hero Section -->
+    <div class="mb-16">
+        <h1 class="text-6xl md:text-8xl font-bold mb-6 animate-pulse">
+            <span class="bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+                SoulSync Arena
+            </span>
+        </h1>
+        <p class="text-2xl md:text-3xl text-gray-300 mb-8">
+            A Personality-Match Social Game Engine
+        </p>
+        <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-12">
+            Romance 💘 • Friendship 🤝 • Mystery 🕵️ • Gamification 🏆
+        </p>
+
+        <a href="{{ url_for('main.start') }}"
+           class="inline-block bg-gradient-to-r from-pink-500 to-purple-600 text-white px-12 py-4 rounded-full text-xl font-bold hover:scale-110 transition transform shadow-2xl">
+            🔥 Start Playing
+        </a>
+    </div>
+
+    <!-- Features Grid -->
+    <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto mb-16">
+        <!-- FLAMES -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20 hover:scale-105 transition transform">
+            <div class="text-5xl mb-4">🔥</div>
+            <h3 class="text-2xl font-bold mb-4">FLAMES 2.0</h3>
+            <p class="text-gray-300">
+                Classic FLAMES calculator with AI-enhanced compatibility analysis
+            </p>
+        </div>
+
+        <!-- Mystery Mode -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20 hover:scale-105 transition transform">
+            <div class="text-5xl mb-4">🎭</div>
+            <h3 class="text-2xl font-bold mb-4">Mystery Mode</h3>
+            <p class="text-gray-300">
+                Anonymous matching with identity reveals at high compatibility
+            </p>
+        </div>
+
+        <!-- Gamification -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 border border-white border-opacity-20 hover:scale-105 transition transform">
+            <div class="text-5xl mb-4">🏆</div>
+            <h3 class="text-2xl font-bold mb-4">Level Up</h3>
+            <p class="text-gray-300">
+                Earn XP, badges, achievements, and climb the leaderboards
+            </p>
+        </div>
+    </div>
+
+    <!-- Game Modes -->
+    <div class="mb-16">
+        <h2 class="text-4xl font-bold mb-8">🎮 Game Modes</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+            <div class="bg-gradient-to-br from-pink-600 to-red-600 rounded-xl p-6">
+                <div class="text-3xl mb-2">❤️</div>
+                <h4 class="font-bold">Romance</h4>
+                <p class="text-sm text-white text-opacity-80">Love matches</p>
+            </div>
+            <div class="bg-gradient-to-br from-blue-600 to-cyan-600 rounded-xl p-6">
+                <div class="text-3xl mb-2">🤝</div>
+                <h4 class="font-bold">Friendship</h4>
+                <p class="text-sm text-white text-opacity-80">Find your crew</p>
+            </div>
+            <div class="bg-gradient-to-br from-purple-600 to-indigo-600 rounded-xl p-6">
+                <div class="text-3xl mb-2">🕵️</div>
+                <h4 class="font-bold">Mystery</h4>
+                <p class="text-sm text-white text-opacity-80">Anonymous fun</p>
+            </div>
+            <div class="bg-gradient-to-br from-yellow-600 to-orange-600 rounded-xl p-6">
+                <div class="text-3xl mb-2">⚡</div>
+                <h4 class="font-bold">Quick Match</h4>
+                <p class="text-sm text-white text-opacity-80">Fast rounds</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats (if we have data) -->
+    <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 max-w-4xl mx-auto border border-white border-opacity-20">
+        <h3 class="text-3xl font-bold mb-6">🌟 Community Stats</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div>
+                <div class="text-4xl font-bold text-pink-400">1000+</div>
+                <div class="text-gray-300">Matches Made</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold text-purple-400">500+</div>
+                <div class="text-gray-300">Players</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold text-blue-400">75%</div>
+                <div class="text-gray-300">Avg Compatibility</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold text-yellow-400">250+</div>
+                <div class="text-gray-300">Reveals</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Animate hero on load
+anime({
+    targets: 'h1',
+    translateY: [-50, 0],
+    opacity: [0, 1],
+    duration: 1000,
+    easing: 'easeOutExpo'
+});
+</script>
+{% endblock %}
